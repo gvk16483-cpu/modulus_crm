@@ -59,10 +59,10 @@ export function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border bg-muted/40 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted"
+        className="flex h-8 items-center gap-2 rounded-md border bg-muted/40 px-2.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-muted sm:w-56 lg:w-72"
       >
         <Search className="size-4" />
-        <span className="truncate">Search student, parent, enquiry no. or phone</span>
+        <span className="hidden truncate sm:inline">Search students, phones…</span>
         <Kbd className="ml-auto hidden sm:inline-flex">Ctrl K</Kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen} shouldFilter={false} title="Search enquiries" description="Find a family by name, enquiry number or phone">

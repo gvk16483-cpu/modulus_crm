@@ -21,11 +21,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const open = cookieStore.get("sidebar_state")?.value !== "false"
 
   return (
-    <SidebarProvider defaultOpen={open}>
+    <SidebarProvider
+      defaultOpen={open}
+      style={{ "--sidebar-width": "calc(var(--spacing) * 64)", "--header-height": "calc(var(--spacing) * 14)" } as React.CSSProperties}
+    >
       <AppSidebar me={me} counts={{ due: due ?? 0, flags: flags ?? 0 }} />
       <SidebarInset className="min-w-0">
         <Topbar me={me} unread={unread ?? 0} />
-        <div className="flex-1 px-4 pt-4 pb-24 sm:px-6 lg:px-8 lg:pt-6">{children}</div>
+        <div className="@container/main flex-1 px-4 pt-4 pb-24 animate-in fade-in duration-300 sm:px-6 lg:px-8 lg:pt-6">{children}</div>
       </SidebarInset>
       <ReminderWatcher staffId={me.id} />
     </SidebarProvider>

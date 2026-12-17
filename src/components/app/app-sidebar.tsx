@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BellRing, CalendarCheck2, Flag, LayoutDashboard, ListChecks, LogOut, Moon, PhoneCall, Plus, Sun, Users, UsersRound } from "lucide-react"
-import { useTheme } from "next-themes"
+import { CalendarCheck2, Flag, LayoutDashboard, ListChecks, LogOut, Moon, PhoneCall, Plus, Sun, Users, UsersRound } from "lucide-react"
+import { useThemeSwitch } from "./theme-toggle"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar,
@@ -20,7 +20,7 @@ type Item = { href: string; label: string; icon: React.ElementType; badge?: numb
 export function AppSidebar({ me, counts }: { me: CurrentStaff; counts: { due: number; flags: number } }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
-  const { resolvedTheme, setTheme } = useTheme()
+  const { isDark, toggle } = useThemeSwitch()
   const can = (p: string) => me.permissions.includes("*") || me.permissions.includes(p)
   const has = (...r: string[]) => r.some((x) => me.roleCodes.includes(x as never))
 
@@ -85,17 +85,11 @@ export function AppSidebar({ me, counts }: { me: CurrentStaff; counts: { due: nu
             <SidebarMenu>{render(org)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup className="mt-auto group-data-[collapsible=icon]:hidden">
-          <div className="rounded-xl border border-dashed p-3 text-xs leading-relaxed text-muted-foreground">
-            <BellRing className="mb-1.5 size-4 text-brand" />
-            Reminders pop up here at the time you scheduled, while the CRM is open.
-          </div>
-        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
+            <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
               <Avatar className="size-8 rounded-lg">
                 <AvatarFallback className="rounded-lg bg-zinc-900 text-[11px] font-semibold text-brand">{initials(me.full_name)}</AvatarFallback>
               </Avatar>
@@ -111,8 +105,8 @@ export function AppSidebar({ me, counts }: { me: CurrentStaff; counts: { due: nu
               <div className="truncate text-xs text-muted-foreground">{me.email}</div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-              {resolvedTheme === "dark" ? <Sun /> : <Moon />} {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
+            <DropdownMenuItem onClick={(e) => toggle(e)}>
+              {isDark ? <Sun /> : <Moon />} {isDark ? "Light mode" : "Dark mode"}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => signOut()}>

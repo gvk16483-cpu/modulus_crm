@@ -1,6 +1,5 @@
 "use client"
 
-import ShinyText from "@/components/reactbits/ShinyText"
 import { greeting, fmtDate, todayIST } from "@/lib/format"
 
 export function Greeting({ name, subtitle, roles }: { name: string; subtitle: string; roles: string[] }) {
@@ -10,7 +9,7 @@ export function Greeting({ name, subtitle, roles }: { name: string; subtitle: st
         <p className="text-sm text-muted-foreground">{fmtDate(todayIST(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
           {greeting()},{" "}
-          <ShinyText text={name} color="var(--foreground)" shineColor="#F5A70B" speed={3.2} className="font-semibold" />
+          <span className="bg-gradient-to-r from-foreground via-foreground to-amber-500 bg-clip-text text-transparent dark:to-brand">{name}</span>
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
       </div>

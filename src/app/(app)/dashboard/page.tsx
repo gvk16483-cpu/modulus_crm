@@ -123,7 +123,7 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <Greeting name={me.full_name.split(" ")[0]} subtitle={`${tasks.filter((t) => t.bucket !== "upcoming").length} things need you today`} roles={me.roleCodes.map((r) => ROLE_LABEL[r])} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className={kpis.length > 4 ? "grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6" : "grid grid-cols-2 gap-3 md:grid-cols-4"}>
         {kpis.map((s) => (
           <StatCard key={s.label} {...s} />
         ))}
