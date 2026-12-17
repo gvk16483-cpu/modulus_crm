@@ -15,6 +15,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { createEnquiry, findDuplicates, updateEnquiry } from "@/lib/actions/admissions"
 import { stageLabel, todayIST } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { Magnetic } from "@/components/effects/magnetic"
+import { PageHeader } from "./page-header"
 import type { Course, EnquiryRow, PickItem, Stage } from "@/lib/types"
 
 type StaffOpt = { id: string; full_name: string; pending: number; overdue: number; roles: string[] }
@@ -124,25 +126,23 @@ export function EnquiryForm({
   }
 
   return (
-    <div className="space-y-5 pb-24">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{mode === "create" ? "New enquiry" : `Edit ${initial?.student_name}`}</h1>
-          <p className="text-sm text-muted-foreground">
-            {mode === "create" ? "Only the student's name and one phone number are required. Complete the rest now or later." : "Every change is recorded with who made it and the old value."}
-          </p>
-        </div>
-        {mode === "create" && (
-          <div className="flex rounded-lg bg-muted p-1 text-sm">
-            <button type="button" onClick={() => setQuick(true)} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5", quick && "bg-background shadow-sm")}>
-              <Phone className="size-3.5" /> Quick
-            </button>
-            <button type="button" onClick={() => setQuick(false)} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5", !quick && "bg-background shadow-sm")}>
-              <Sparkles className="size-3.5" /> Full form
-            </button>
-          </div>
-        )}
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title={mode === "create" ? "New enquiry" : `Edit ${initial?.student_name}`}
+        description={mode === "create" ? "Only the student's name and one phone number are required. Complete the rest now or later." : "Every change is recorded with who made it and the old value."}
+        actions={
+          mode === "create" && (
+            <div className="flex rounded-lg bg-muted p-1 text-sm">
+              <button type="button" onClick={() => setQuick(true)} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-all", quick ? "bg-background shadow-sm" : "text-muted-foreground")}>
+                <Phone className="size-3.5" /> Quick
+              </button>
+              <button type="button" onClick={() => setQuick(false)} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-all", !quick ? "bg-background shadow-sm" : "text-muted-foreground")}>
+                <Sparkles className="size-3.5" /> Full form
+              </button>
+            </div>
+          )
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -335,15 +335,17 @@ export function EnquiryForm({
         </Card>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/85 backdrop-blur-xl md:left-[var(--sidebar-width)] md:peer-data-[state=collapsed]:left-[var(--sidebar-width-icon)]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="sticky bottom-4 z-20">
+        <div className="flex items-center justify-between gap-3 rounded-xl border bg-background/85 py-2.5 pr-2.5 pl-4 shadow-lg shadow-black/5 backdrop-blur-xl">
           <span className="text-xs text-muted-foreground">
             {quick ? "Quick enquiry. Complete the form later from the profile." : `${filled} of 9 key form fields filled`}
           </span>
-          <Button disabled={!valid || pending} onClick={submit} className="h-10 min-w-36">
-            {pending ? <Spinner /> : mode === "create" ? <ArrowRight /> : <Check />}
-            {mode === "create" ? "Create enquiry" : "Save changes"}
-          </Button>
+          <Magnetic strength={0.15}>
+            <Button disabled={!valid || pending} onClick={submit} className="h-9 min-w-36">
+              {pending ? <Spinner /> : mode === "create" ? <ArrowRight /> : <Check />}
+              {mode === "create" ? "Create enquiry" : "Save changes"}
+            </Button>
+          </Magnetic>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { Topbar } from "@/components/app/topbar"
 import { ReminderWatcher } from "@/components/app/reminder-watcher"
 import { requireStaff, getSupabase, can, hasRole } from "@/lib/session"
 import { todayIST } from "@/lib/format"
+import { MagneticField } from "@/components/effects/magnetic-field"
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireStaff()
@@ -27,8 +28,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       <AppSidebar me={me} counts={{ due: due ?? 0, flags: flags ?? 0 }} />
       <SidebarInset className="min-w-0">
+        {/* dots only appear around the cursor, in the gaps between cards */}
+        <MagneticField className="fixed inset-0 text-foreground" baseAlpha={0} radius={150} strength={0.3} gap={24} />
         <Topbar me={me} unread={unread ?? 0} />
-        <div className="@container/main flex-1 px-4 pt-4 pb-24 animate-in fade-in duration-300 sm:px-6 lg:px-8 lg:pt-6">{children}</div>
+        <div className="@container/main relative z-[1] flex-1 px-4 pt-4 pb-24 animate-in fade-in duration-300 sm:px-6 lg:px-8 lg:pt-6">{children}</div>
       </SidebarInset>
       <ReminderWatcher staffId={me.id} />
     </SidebarProvider>

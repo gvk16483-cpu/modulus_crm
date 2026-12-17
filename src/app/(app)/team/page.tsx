@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/app/page-header"
 import type { Metadata } from "next"
 import { requireStaff, getSupabase, getReference, hasRole } from "@/lib/session"
 import { Card } from "@/components/ui/card"
@@ -35,16 +36,12 @@ export default async function TeamPage() {
   const roleOpts = (roles ?? []) as { code: RoleCode; name: string; is_global: boolean }[]
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{admin ? "Staff & roles" : "Team"}</h1>
-          <p className="text-sm text-muted-foreground">
-            {admin ? "Add logins, give one person several roles, and deactivate people who leave. History keeps their name." : "Everyone working on admissions."}
-          </p>
-        </div>
-        {admin && <AddStaffButton roles={roleOpts} campuses={campuses} defaultCampus={me.primaryCampusId} />}
-      </div>
+    <div className="mx-auto max-w-7xl space-y-5">
+      <PageHeader
+        title={admin ? "Staff & roles" : "Team"}
+        description={admin ? "Add logins, give one person several roles, and deactivate people who leave. History keeps their name." : "Everyone working on admissions."}
+        actions={admin && <AddStaffButton roles={roleOpts} campuses={campuses} defaultCampus={me.primaryCampusId} />}
+      />
 
       <Card className="gap-0 py-0">
         <ul className="divide-y">

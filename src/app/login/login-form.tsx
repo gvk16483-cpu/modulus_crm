@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { Magnetic } from "@/components/effects/magnetic"
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(signIn, null)
@@ -72,9 +73,11 @@ export function LoginForm({ next }: { next: string }) {
         </Field>
         {state?.error && <FieldError>{state.error}</FieldError>}
         <Field>
-          <Button type="submit" disabled={pending}>
-            {pending && <Spinner />} Sign in
-          </Button>
+          <Magnetic strength={0.12} className="w-full">
+            <Button type="submit" disabled={pending} className="w-full">
+              {pending && <Spinner />} Sign in
+            </Button>
+          </Magnetic>
           <FieldDescription className="text-center">Trouble signing in? Ask your Center Head.</FieldDescription>
         </Field>
       </FieldGroup>

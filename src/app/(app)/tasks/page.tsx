@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { PageHeader } from "@/components/app/page-header"
 import { requireStaff, getSupabase, getReference, getCampusStaff, isManager, can } from "@/lib/session"
 import { WorkQueue } from "@/components/app/work-queue"
 import { NewTaskButton } from "@/components/app/new-task"
@@ -37,31 +38,27 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{sp.type === "follow_up" ? "Call queue" : team ? "Team work" : "My work"}</h1>
-          <p className="text-sm text-muted-foreground">
-            {team ? "Everything pending across the campus." : "Everything assigned to you, from all your roles. Overdue items stay until they're done."}
-          </p>
-        </div>
-        <NewTaskButton staff={staff.map((s) => ({ id: s.id, full_name: s.full_name }))} canAssign={can(me, "task.assign")} meId={me.id} />
-      </div>
+    <div className="mx-auto max-w-7xl space-y-5">
+      <PageHeader
+        title={sp.type === "follow_up" ? "Call queue" : team ? "Team work" : "My work"}
+        description={team ? "Everything pending across the campus." : "Everything assigned to you, from all your roles. Overdue items stay until they're done."}
+        actions={<NewTaskButton staff={staff.map((s) => ({ id: s.id, full_name: s.full_name }))} canAssign={can(me, "task.assign")} meId={me.id} />}
+      />
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {manager && (
-          <div className="flex rounded-lg bg-muted p-0.5">
+          <div className="flex rounded-lg bg-muted p-1">
             {[
               ["Mine", undefined],
               ["Team", "team"],
             ].map(([l, v]) => (
-              <Link key={l} href={link({ scope: v, staff: undefined })} className={cn("rounded-md px-3 py-1", (sp.scope ?? undefined) === v && "bg-background shadow-sm")}>
+              <Link key={l} href={link({ scope: v, staff: undefined })} className={cn("rounded-md px-3 py-1 transition-all", (sp.scope ?? undefined) === v ? "bg-background shadow-sm" : "text-muted-foreground")}>
                 {l}
               </Link>
             ))}
           </div>
         )}
-        <div className="flex rounded-lg bg-muted p-0.5">
+        <div className="flex rounded-lg bg-muted p-1">
           {[
             ["All", undefined],
             ["Calls", "follow_up"],
@@ -69,7 +66,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             ["Counseling", "counseling"],
             ["Other", "general"],
           ].map(([l, v]) => (
-            <Link key={l} href={link({ type: v })} className={cn("rounded-md px-3 py-1", sp.type === v && "bg-background shadow-sm")}>
+            <Link key={l} href={link({ type: v })} className={cn("rounded-md px-3 py-1 transition-all", sp.type === v ? "bg-background shadow-sm" : "text-muted-foreground")}>
               {l}
             </Link>
           ))}

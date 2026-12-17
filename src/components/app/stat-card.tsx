@@ -3,55 +3,74 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import CountUp from "@/components/reactbits/CountUp"
-import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-const TONE = {
-  default: "",
-  danger: "text-rose-600 dark:text-rose-400",
-  brand: "text-amber-600 dark:text-brand",
-  success: "text-emerald-600 dark:text-emerald-400",
-}
-
-export function StatCard({
-  label,
-  value,
-  hint,
-  href,
-  tone = "default",
-  suffix,
-}: {
+export type Stat = {
   label: string
   value: number
   hint?: string
   href?: string
   tone?: "default" | "danger" | "brand" | "success"
   suffix?: string
-}) {
-  const body = (
-    <Card className="@container/card h-full gap-4 bg-gradient-to-t from-primary/[0.03] to-card shadow-xs transition-all duration-200 group-hover/stat:-translate-y-0.5 group-hover/stat:shadow-md dark:bg-card dark:from-transparent">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className={cn("text-3xl font-semibold tracking-tight tabular-nums", tone !== "default" && (tone !== "danger" || value > 0) && TONE[tone])}>
-          <CountUp to={value} duration={0.9} trigger="load" />
-          {suffix}
-        </CardTitle>
-        {href && (
-          <CardAction>
-            <span className="grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors group-hover/stat:bg-muted group-hover/stat:text-foreground">
-              <ArrowUpRight className="size-3.5" />
-            </span>
-          </CardAction>
-        )}
-      </CardHeader>
-      {hint && <CardFooter className="text-sm text-muted-foreground">{hint}</CardFooter>}
-    </Card>
+}
+
+const DOT = {
+  default: "bg-muted-foreground/40",
+  danger: "bg-rose-500",
+  brand: "bg-brand",
+  success: "bg-emerald-500",
+}
+
+function Cell({ label, value, hint, href, tone = "default", suffix }: Stat) {
+  const alert = tone === "danger" && value > 0
+  const inner = (
+    <>
+      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <span className={cn("size-1.5 rounded-full", tone === "danger" && !value ? DOT.default : DOT[tone])} />
+        {label}
+        {href && <ArrowUpRight className="ml-auto size-3.5 opacity-0 transition-all group-hover/cell:translate-x-0.5 group-hover/cell:-translate-y-0.5 group-hover/cell:opacity-100" />}
+      </div>
+      <div className={cn("mt-2 text-3xl font-semibold tracking-tight tabular-nums", alert && "text-rose-600 dark:text-rose-400")}>
+        <CountUp to={value} duration={0.8} trigger="load" />
+        {suffix}
+      </div>
+      <div className="mt-1 h-4 truncate text-xs text-muted-foreground">{hint}</div>
+    </>
   )
+  const cls = "group/cell block px-5 py-4 transition-colors"
   return href ? (
-    <Link href={href} className="group/stat block rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-      {body}
+    <Link href={href} className={cn(cls, "hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:outline-none")}>
+      {inner}
     </Link>
   ) : (
-    body
+    <div className={cls}>{inner}</div>
   )
+}
+
+/** A single card split into KPI cells, like the stats strips in shadcn blocks. */
+export function StatStrip({ stats }: { stats: Stat[] }) {
+  const n = stats.length
+  const cols =
+    n <= 2 ? "sm:grid-cols-2" : n === 3 ? "sm:grid-cols-3" : n === 4 ? "sm:grid-cols-4" : n === 5 ? "sm:grid-cols-3 xl:grid-cols-5" : n === 6 ? "sm:grid-cols-3 xl:grid-cols-6" : "sm:grid-cols-4"
+  return (
+    <Card className="gap-0 overflow-hidden py-0">
+      <div
+        className={cn(
+          "grid grid-cols-2 divide-border [&>*]:border-b [&>*]:border-r",
+          "-mb-px -mr-px",
+          cols,
+        )}
+      >
+        {stats.map((s) => (
+          <Cell key={s.label} {...s} />
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+/** Kept for single KPI use elsewhere. */
+export function StatCard(props: Stat) {
+  return <StatStrip stats={[props]} />
 }

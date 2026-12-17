@@ -109,9 +109,8 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
       {/* Header */}
       <Card className="gap-0 overflow-hidden py-0">
         <div className="relative flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-start">
-          <div className="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklch,var(--brand)_18%,transparent),transparent_70%)]" />
           <div className="relative flex min-w-0 flex-1 gap-4">
-            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-zinc-950 text-lg font-semibold text-brand ring-1 ring-black/5 dark:ring-white/10">{initials(e.student_name)}</div>
+            <div className="grid size-14 shrink-0 place-items-center rounded-full bg-muted text-lg font-semibold text-foreground ring-1 ring-border">{initials(e.student_name)}</div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold tracking-tight">{e.student_name}</h1>

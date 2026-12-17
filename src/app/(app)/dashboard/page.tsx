@@ -3,7 +3,7 @@ import Link from "next/link"
 import { ArrowUpRight, Flag, MapPin, UserPlus } from "lucide-react"
 import { requireStaff, getSupabase, getReference, hasRole, isManager, can } from "@/lib/session"
 import { WorkQueue } from "@/components/app/work-queue"
-import { StatCard } from "@/components/app/stat-card"
+import { StatStrip } from "@/components/app/stat-card"
 import { Greeting } from "@/components/app/greeting"
 import { InterestDot } from "@/components/app/interest"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -123,11 +123,7 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <Greeting name={me.full_name.split(" ")[0]} subtitle={`${tasks.filter((t) => t.bucket !== "upcoming").length} things need you today`} roles={me.roleCodes.map((r) => ROLE_LABEL[r])} />
 
-      <div className={kpis.length > 4 ? "grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6" : "grid grid-cols-2 gap-3 md:grid-cols-4"}>
-        {kpis.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
-      </div>
+      <StatStrip stats={kpis} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="gap-0 overflow-hidden py-0">
@@ -171,7 +167,7 @@ export default async function DashboardPage() {
             <Card className="gap-0 py-0">
               <CardHeader className="border-b px-5 py-4">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <UserPlus className="size-4 text-brand" /> Front desk
+                  <UserPlus className="size-4 text-muted-foreground" /> Front desk
                 </CardTitle>
                 <CardDescription>
                   {visitsToday.length} expected visits today · {incomplete} forms incomplete
@@ -226,7 +222,7 @@ export default async function DashboardPage() {
                   {interestMix.map(({ k, n }) => (
                     <Link key={k} href={`/enquiries?interest=${k}${manager ? "" : "&mine=1"}`} className="rounded-lg p-2 hover:bg-muted">
                       <div className="text-xl font-semibold tabular">{n}</div>
-                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] whitespace-nowrap text-muted-foreground">
                         <InterestDot level={k} /> {k === "not_interested" ? "Not interested" : k[0].toUpperCase() + k.slice(1)}
                       </div>
                     </Link>

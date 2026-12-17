@@ -1,5 +1,7 @@
+import { cn } from "@/lib/utils"
 import type { Metadata } from "next"
 import Link from "next/link"
+import { PageHeader } from "@/components/app/page-header"
 import { redirect } from "next/navigation"
 import { Flag } from "lucide-react"
 import { requireStaff, getSupabase, can } from "@/lib/session"
@@ -44,17 +46,15 @@ export default async function FlagsPage({ searchParams }: { searchParams: Promis
   const rows = (data ?? []) as unknown as Row[]
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Flags</h1>
-          <p className="text-sm text-muted-foreground">Raised automatically every evening at 8 PM: 3 unanswered calls, 2 days without a response, or 7 days without a decision.</p>
-        </div>
-        <div className="flex rounded-lg bg-muted p-0.5 text-sm">
-          <Link href="/flags" className={!resolved ? "rounded-md bg-background px-3 py-1 shadow-sm" : "px-3 py-1"}>Open</Link>
-          <Link href="/flags?show=resolved" className={resolved ? "rounded-md bg-background px-3 py-1 shadow-sm" : "px-3 py-1"}>Resolved</Link>
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-5">
+      <PageHeader
+        title={"Flags"}
+        description={"Raised automatically every evening at 8 PM: 3 unanswered calls, 2 days without a response, or 7 days without a decision."}
+        actions={<div className="flex rounded-lg bg-muted p-1 text-sm">
+            <Link href="/flags" className={cn("rounded-md px-3 py-1 transition-all", !resolved ? "bg-background shadow-sm" : "text-muted-foreground")}>Open</Link>
+            <Link href="/flags?show=resolved" className={cn("rounded-md px-3 py-1 transition-all", resolved ? "bg-background shadow-sm" : "text-muted-foreground")}>Resolved</Link>
+          </div>}
+      />
 
       <Card className="gap-0 py-0">
         {rows.length === 0 && (
