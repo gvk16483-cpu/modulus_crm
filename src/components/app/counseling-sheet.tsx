@@ -1,5 +1,6 @@
 "use client"
 
+import { DatePicker } from "@/components/ui/date-picker"
 import { useEffect, useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Check, Lock, Plus, X } from "lucide-react"
@@ -13,7 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { logCounseling } from "@/lib/actions/admissions"
-import { INTEREST, addDaysISO, fmtDate, isSunday, todayIST, workingDay } from "@/lib/format"
+import { INTEREST, addDaysISO, fmtDate, todayIST, workingDay } from "@/lib/format"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import type { EnquiryRow, Interest, PickItem } from "@/lib/types"
@@ -213,19 +214,7 @@ export function CounselingSheet({
               ))}
             </div>
             <div className="grid grid-cols-[1fr_auto] gap-2">
-              <Input
-                type="date"
-                min={todayIST()}
-                value={nextDate}
-                onChange={(x) => {
-                  const v = x.target.value
-                  if (v && isSunday(v)) {
-                    toast.message("Sundays are skipped. Moved to Monday.")
-                    setNextDate(workingDay(v))
-                  } else setNextDate(v)
-                }}
-                aria-label="Next follow-up date"
-              />
+              <DatePicker value={nextDate} onChange={setNextDate} min={todayIST()} noSundays quick={false} placeholder="Or pick another date" aria-label="Next follow-up date" />
               <Input type="time" value={nextTime} onChange={(x) => setNextTime(x.target.value)} className="w-32" aria-label="Time" />
             </div>
             <NativeSelect value={nextPurpose} onChange={(x) => setNextPurpose(x.target.value)} className="w-full">

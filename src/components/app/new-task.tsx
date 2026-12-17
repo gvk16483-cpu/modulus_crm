@@ -1,5 +1,6 @@
 "use client"
 
+import { DatePicker } from "@/components/ui/date-picker"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
@@ -58,7 +59,7 @@ export function NewTaskButton({ staff, canAssign, meId }: { staff: { id: string;
               <Textarea id="t-desc" value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="resize-none" />
             </div>
             <div className="grid grid-cols-[1fr_auto] gap-2">
-              <Input type="date" min={todayIST()} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Due date" />
+              <DatePicker value={due} onChange={setDue} min={todayIST()} noSundays aria-label="Due date" />
               <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" aria-label="Time" />
             </div>
             <div className="grid grid-cols-2 gap-2">

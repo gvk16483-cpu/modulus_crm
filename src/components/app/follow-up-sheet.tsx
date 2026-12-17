@@ -10,13 +10,15 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { logFollowUp } from "@/lib/actions/admissions"
-import { INTEREST, addDaysISO, fmtDate, isSunday, prettyPhone, todayIST, workingDay } from "@/lib/format"
+import { INTEREST, addDaysISO, fmtDate, prettyPhone, todayIST, workingDay } from "@/lib/format"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
-import type { Interest, PickItem } from "@/lib/types"
+import type { Interest, PickItem, Stage } from "@/lib/types"
+import { NEXT_PURPOSES } from "@/lib/next-purposes"
+import { DatePicker } from "@/components/ui/date-picker"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { InterestBadge } from "./interest"
 
 export type FollowUpTarget = {
@@ -29,6 +31,7 @@ export type FollowUpTarget = {
   consecutive_no_response?: number | null
   purpose?: string | null
   taskId?: string | null
+  stage?: Stage | null
 }
 
 const METHODS = [
@@ -94,7 +97,7 @@ export function FollowUpSheet({
       setRemarks("")
       setNextDate("")
       setNextTime("")
-      setNextPurpose(target?.purpose ?? "")
+      setNextPurpose((target?.stage && NEXT_PURPOSES[target.stage]?.[0]) || target?.purpose || "")
       setNextAction("")
       setMore(false)
       setDnc(false)
@@ -296,29 +299,10 @@ export function FollowUpSheet({
                 ))}
               </div>
               <div className="grid grid-cols-[1fr_auto] gap-2">
-                <Input
-                  type="date"
-                  min={todayIST()}
-                  value={nextDate}
-                  onChange={(e) => {
-                    if (e.target.value && isSunday(e.target.value)) {
-                      toast.message("Sundays are skipped. Moved to Monday.")
-                      setNextDate(workingDay(e.target.value))
-                    } else setNextDate(e.target.value)
-                  }}
-                  className="h-10"
-                  aria-label="Next follow-up date"
-                />
+                <DatePicker value={nextDate} onChange={setNextDate} min={todayIST()} noSundays quick={false} placeholder="Or pick another date" aria-label="Next follow-up date" />
                 <Input type="time" value={nextTime} onChange={(e) => setNextTime(e.target.value)} className="h-10 w-32" aria-label="Preferred time" />
               </div>
-              <NativeSelect value={nextPurpose} onChange={(e) => setNextPurpose(e.target.value)} className="h-10 w-full" aria-label="Purpose of next follow-up">
-                <NativeSelectOption value="">Purpose of next follow-up…</NativeSelectOption>
-                {lists.purposes.map((p) => (
-                  <NativeSelectOption key={p.code} value={p.code}>
-                    {p.label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <PurposePicker value={nextPurpose} onChange={setNextPurpose} stage={target.stage ?? null} purposes={lists.purposes} />
             </section>
           )}
 
@@ -356,5 +340,67 @@ export function FollowUpSheet({
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+function PurposePicker({ value, onChange, stage, purposes }: { value: string; onChange: (v: string) => void; stage: Stage | null; purposes: PickItem[] }) {
+  const [open, setOpen] = useState(false)
+  const label = (c: string) => purposes.find((p) => p.code === c)?.label ?? c
+  const next = (stage ? NEXT_PURPOSES[stage] : []).filter((c) => purposes.some((p) => p.code === c))
+  const rest = purposes.filter((p) => !next.includes(p.code))
+  const otherPicked = !!value && !next.includes(value)
+  return (
+    <div className="grid gap-2 pt-1">
+      <span className="text-xs text-muted-foreground">Purpose of the next follow-up{stage && next.length > 0 ? ", based on where this enquiry is now" : ""}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {next.map((c, i) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => onChange(c)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200",
+              value === c ? "border-foreground bg-foreground text-background" : "hover:border-foreground/30 hover:bg-muted/60",
+            )}
+          >
+            {value === c && <Check className="size-3" />}
+            {label(c)}
+            {i === 0 && value !== c && <span className="rounded-full bg-amber-500/15 px-1.5 text-[10px] text-amber-700 dark:text-amber-300">Suggested</span>}
+          </button>
+        ))}
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full border border-dashed px-3 py-1.5 text-xs font-medium transition-all duration-200",
+                otherPicked ? "border-solid border-foreground bg-foreground text-background" : "text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+              )}
+            >
+              {otherPicked ? label(value) : "Other…"}
+              <ChevronDown className="size-3" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-64 p-1">
+            <div className="max-h-64 overflow-y-auto">
+              {rest.map((p) => (
+                <button
+                  key={p.code}
+                  type="button"
+                  onClick={() => {
+                    onChange(p.code)
+                    setOpen(false)
+                  }}
+                  className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted"
+                >
+                  {p.label}
+                  {value === p.code && <Check className="size-3.5" />}
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+    </div>
   )
 }

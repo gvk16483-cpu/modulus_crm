@@ -1,5 +1,6 @@
 "use client"
 
+import { DatePicker } from "@/components/ui/date-picker"
 import { useEffect, useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -289,7 +290,7 @@ export function EnquiryForm({
                 <Input {...inp("preferred_contact_time")} placeholder="e.g. After 6 PM" className="h-10" />
               </Field>
               <Field label="Expected decision date">
-                <Input type="date" {...inp("expected_decision_date")} min={todayIST()} className="h-10" />
+                <DatePicker value={v.expected_decision_date ?? ""} onChange={set("expected_decision_date")} min={todayIST()} noSundays />
               </Field>
             </CardContent>
           </Card>
@@ -325,7 +326,7 @@ export function EnquiryForm({
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Expected campus visit" hint="Shows on Front Office's visits list">
-                <Input type="date" {...inp("expected_visit_date")} min={todayIST()} className="h-10" />
+                <DatePicker value={v.expected_visit_date ?? ""} onChange={set("expected_visit_date")} min={todayIST()} noSundays />
               </Field>
               <Field label="Remarks from the enquiry">
                 <Input {...inp("initial_remarks")} placeholder="Anything the parent mentioned" className="h-10" />

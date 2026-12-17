@@ -12,6 +12,7 @@ import { Timeline } from "@/components/app/timeline"
 import { ConcernsPanel } from "@/components/app/concerns-panel"
 import { StageStepper } from "@/components/app/stage-stepper"
 import { conversationStarters } from "@/lib/starters"
+import { ConversationStarters } from "@/components/app/conversation-starters"
 import { fmtDate, fmtDateTime, fmtTime, initials, phoneHref, prettyPhone, relativeDay, timeAgo, whatsappHref } from "@/lib/format"
 import type { EnquiryRow, TaskRow, TimelineItem } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -172,6 +173,8 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
 
       <StageStepper stage={e.stage} />
 
+      {starters.length > 0 && <ConversationStarters starters={starters} formComplete={e.form_complete} editHref={perms.edit ? `/enquiries/${e.id}/edit` : undefined} />}
+
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0">
           <Tabs defaultValue="timeline" className="gap-4">
@@ -320,30 +323,6 @@ export default async function EnquiryPage({ params, searchParams }: { params: Pr
             )}
           </Card>
 
-          {starters.length > 0 && (
-            <Card className="gap-3">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Lightbulb className="size-4 text-brand" /> Conversation starters
-                </CardTitle>
-                <CardDescription>From the enquiry form.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                {starters.map((s) => (
-                  <div key={s.title} className="rounded-lg border p-3">
-                    <span className={cn("mb-1 inline-block rounded px-1.5 py-0.5 text-[11px] font-medium", TONES[s.tone])}>{s.title}</span>
-                    <p className="text-sm leading-snug text-muted-foreground">{s.body}</p>
-                  </div>
-                ))}
-                {!e.form_complete && (
-                  <p className="text-xs text-muted-foreground">
-                    The form isn&apos;t complete yet.{" "}
-                    {perms.edit && <Link href={`/enquiries/${e.id}/edit`} className="font-medium text-foreground underline-offset-2 hover:underline">Fill in the rest</Link>} for better suggestions.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          )}
         </aside>
       </div>
     </div>

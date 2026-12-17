@@ -1,5 +1,6 @@
 "use client"
 
+import { DatePicker } from "@/components/ui/date-picker"
 import { useMemo, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -13,7 +14,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { completeTask, rescheduleTask } from "@/lib/actions/admissions"
-import { fmtDate, fmtTime, isSunday, phoneHref, relativeDay, todayIST, whatsappHref, workingDay, addDaysISO } from "@/lib/format"
+import { fmtDate, fmtTime, phoneHref, relativeDay, todayIST, whatsappHref, workingDay, addDaysISO } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { PickItem, TaskRow } from "@/lib/types"
 import { FollowUpSheet, type FollowUpTarget } from "./follow-up-sheet"
@@ -160,6 +161,7 @@ export function WorkQueue({
                           consecutive_no_response: t.consecutive_no_response,
                           purpose: t.purpose,
                           taskId: t.id,
+                          stage: t.stage,
                         })
                         setSheet(true)
                       }}
@@ -262,7 +264,7 @@ export function RescheduleDialog({ task, onClose }: { task: TaskRow | null; onCl
             })}
           </div>
           <div className="grid grid-cols-[1fr_auto] gap-2">
-            <Input type="date" min={todayIST()} value={date} onChange={(e) => setDate(e.target.value && isSunday(e.target.value) ? workingDay(e.target.value) : e.target.value)} />
+            <DatePicker value={date} onChange={setDate} min={todayIST()} noSundays />
             <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-28" />
           </div>
           <div className="grid gap-1.5">

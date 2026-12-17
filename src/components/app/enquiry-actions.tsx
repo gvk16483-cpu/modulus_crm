@@ -1,5 +1,6 @@
 "use client"
 
+import { DatePicker } from "@/components/ui/date-picker"
 import { useEffect, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -20,7 +21,7 @@ import {
   assignCounselor, closeEnquiry, createTask, flagEnquiry, recordVisit, reopenEnquiry, requestCounselorCallback, setDoNotContact,
   setFollowupOwner, setStage,
 } from "@/lib/actions/admissions"
-import { ROLE_LABEL, STAGES, addDaysISO, isSunday, todayIST, workingDay } from "@/lib/format"
+import { ROLE_LABEL, STAGES, addDaysISO, todayIST, workingDay } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { EnquiryRow, PickItem, RoleCode, TaskRow } from "@/lib/types"
 import { FollowUpSheet } from "./follow-up-sheet"
@@ -157,6 +158,7 @@ export function EnquiryActions({
           consecutive_no_response: e.consecutive_no_response,
           purpose: nextTask?.purpose ?? null,
           taskId: nextTask?.task_type === "follow_up" ? nextTask.id : null,
+          stage: e.stage,
         }}
         lists={{ purposes: lists.purposes, noResponse: lists.noResponse }}
       />
@@ -177,7 +179,7 @@ function DateQuick({ value, onChange }: { value: string; onChange: (v: string) =
           </button>
         ))}
       </div>
-      <Input type="date" min={todayIST()} value={value} onChange={(ev) => onChange(ev.target.value && isSunday(ev.target.value) ? workingDay(ev.target.value) : ev.target.value)} />
+      <DatePicker value={value} onChange={onChange} min={todayIST()} noSundays quick={false} placeholder="Or pick another date" />
     </div>
   )
 }
