@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Modulus CRM
 
-## Getting Started
+Admissions CRM for Modulus campuses (Kukatpally first). Next.js 16, Tailwind 4, shadcn/ui, React Bits, Supabase.
 
-First, run the development server:
+## Run it locally (demo data)
+
+Needs Node 20+ and Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # local Postgres + Auth in Docker
+cp .env.example .env.local  # paste the local URL and keys printed by `supabase start`
+npm run seed:demo           # demo staff + 7 enquiries
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo logins (password `Modulus@2027`): admin@, director@, ch@ (Center Head), ac1@ and ac2@ (counselors),
+fo@ (front office + telecaller), tc1@ (telecaller), edp@ — all `@modulus.demo`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Public website enquiry form: `/enquire` (add `?src=instagram` to tag the source).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Database
 
-## Learn More
+All schema lives in `supabase/migrations`. Every write goes through SECURITY DEFINER functions;
+row-level security limits reads by campus and role. Follow-ups, counseling, notes and outcomes are permanent
+(corrections are added as new notes). A daily job at 8 PM IST raises no-response and no-decision flags.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To set up a fresh cloud project, run the five migration files in order in the Supabase SQL editor
+(or `npx supabase link` + `npx supabase db push`).
